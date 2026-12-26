@@ -5,6 +5,9 @@ import { connectToDatabase } from './db.js';
 dotenv.config({ quiet: true });
 
 const port = Number(process.env.PORT ?? 3001);
+// Sin host, Node escucha en todas las interfaces y la API, que no tiene autenticación, quedaría abierta a la red.
+// Con ||, un HOST vacío también vuelve al valor seguro.
+const host = process.env.HOST || '127.0.0.1';
 
 async function start() {
   const { client, db } = await connectToDatabase({
@@ -12,12 +15,12 @@ async function start() {
     dbName: process.env.MONGO_DB ?? 'tasks_db',
   });
 
-  const server = createApp({ db }).listen(port, () => {
-    console.log(`API en http://127.0.0.1:${port} (documentación en /docs/, base "${db.databaseName}")`);
+  const server = createApp({ db }).listen(port, host, () => {
+    console.log(`API en http://${host}:${port} (documentación en /docs/, base "${db.databaseName}")`);
   });
 
   server.on('error', async (error) => {
-    console.error(`No se pudo escuchar en el puerto ${port}: ${error.message}`);
+    console.error(`No se pudo escuchar en ${host}:${port}: ${error.message}`);
     await client.close();
     process.exit(1);
   });

@@ -48,10 +48,13 @@ después la implementación.
 - **`ObjectId.isValid()` acepta strings de 12 caracteres:** se añadió la expresión regular de 24 hexadecimales, con test.
 - **`npm audit` marca `mongodb@6` como crítica:** se analizó en lugar de ejecutar `npm audit fix --force`, que habría
   instalado la versión 8 e incumplido el enunciado. Análisis en el [ADR 0001](adr/0001-arquitectura-express-mongodb.md).
+- **La API escuchaba en toda la red:** el código de la IA llamaba a `listen(port)` sin host, y el log decía `127.0.0.1`
+  aunque `netstat` mostraba `0.0.0.0:3001`. Se detectó al revisar qué haría falta para un despliegue público. Ahora
+  `HOST` vale `127.0.0.1` por defecto.
 
 ## 4. Cómo se verificó
 
-- `npm run lint`, `npm run openapi:validate` y `npm test`: 38 tests contra MongoDB real, 80,99 % de líneas.
+- `npm run lint`, `npm run openapi:validate` y `npm test`: 38 tests contra MongoDB real, 80,32 % de líneas.
 - `npm run test:ci` en local, con el `mongod` temporal que usará el pipeline.
 - Persistencia: crear una tarea, detener la API, arrancarla, leerla por HTTP y directamente en `tasks_db`, y borrarla.
 - Arranque con el puerto ocupado y con MongoDB inaccesible: mensaje claro y código de salida 1.

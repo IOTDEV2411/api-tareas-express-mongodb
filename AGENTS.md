@@ -156,6 +156,7 @@ lógico, Mongoose y `express-openapi-validator` (`src/validation.js` se mantiene
 
 ```env
 PORT=3001
+HOST=127.0.0.1
 MONGO_URL=mongodb://127.0.0.1:27017
 MONGO_DB=tasks_db
 MONGO_DB_TEST=tasks_test
@@ -174,7 +175,7 @@ Nunca `localhost` en `.env`, `.env.example` ni en valores por defecto del códig
 ### Aplicación
 
 - `src/app.js` exporta `createApp({ db })`: ni conecta a MongoDB ni llama a `listen()`.
-- `src/index.js` lee `.env`, conecta, verifica con `ping`, escucha en `PORT` y cierra servidor y cliente en
+- `src/index.js` lee `.env`, conecta, verifica con `ping`, escucha en `HOST`:`PORT` y cierra servidor y cliente en
   `SIGINT`/`SIGTERM`. En Windows el cierre se prueba con Ctrl+C: `SIGTERM` no se entrega como en Linux.
 - Express 4 no captura promesas rechazadas: cada handler asíncrono usa `asyncHandler`.
 - Error handler central: `SyntaxError` de JSON → 400; error inesperado → log en servidor y 500 genérico.

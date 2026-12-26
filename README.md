@@ -31,6 +31,7 @@ La API queda en <http://127.0.0.1:3001> y su documentación interactiva en <http
 | Variable | Valor por defecto | Uso |
 |---|---|---|
 | `PORT` | `3001` | Puerto de la API |
+| `HOST` | `127.0.0.1` | Interfaz en la que escucha: por defecto, solo este equipo. `0.0.0.0` la abre a toda la red, sin autenticación |
 | `MONGO_URL` | `mongodb://127.0.0.1:27017` | Conexión a MongoDB (`127.0.0.1`, no `localhost`: escucha solo en IPv4) |
 | `MONGO_DB` | `tasks_db` | Base de la aplicación |
 | `MONGO_DB_TEST` | `tasks_test` | Base de los tests, que **la vacían**; debe terminar en `_test` |
@@ -161,7 +162,7 @@ npm test                   # tests y cobertura, contra MongoDB local (tasks_test
 npm run bench              # benchmark, unos 50 s
 ```
 
-**Cobertura:** 80,99 % de líneas en total; 100 % en `app.js`, `db.js` y `validation.js`. `index.js` cuenta como 0 %: los tests no arrancan el proceso.
+**Cobertura:** 80,32 % de líneas en total; 100 % en `app.js`, `db.js` y `validation.js`. `index.js` cuenta como 0 %: los tests no arrancan el proceso.
 
 **Persistencia:** crea una tarea, detén la API con Ctrl+C, arráncala y repite `curl http://127.0.0.1:3001/tasks`. Para verla directamente en MongoDB:
 
@@ -181,7 +182,7 @@ npm start
 curl http://127.0.0.1:3001/health   # {"status":"ok"}
 ```
 
-No hay despliegue público. La API no tiene autenticación: no la expongas a Internet tal cual. Antes de usar una URL `mongodb+srv://` (Atlas), lee el aviso de seguridad del [ADR 0001](docs/adr/0001-arquitectura-express-mongodb.md).
+No hay despliegue público. La API no tiene autenticación, así que por defecto solo escucha en `127.0.0.1`. Antes de publicarla harían falta autenticación (por ejemplo, una API key para escribir), HTTPS mediante un proxy inverso, límite de peticiones y paginación en `GET /tasks`. Antes de usar una URL `mongodb+srv://` (Atlas), lee el aviso de seguridad del [ADR 0001](docs/adr/0001-arquitectura-express-mongodb.md).
 
 ## 💡 Solución y decisiones
 
