@@ -1,0 +1,16 @@
+node_modules/
+coverage/
+
+# Variables de entorno: solo se versiona la plantilla
+.env*
+!.env.example
+
+# Cachés de la CI
+.npm/
+.cache/
+
+# Configuración local del asistente
+.claude/
+
+*.log
+.DS_Store

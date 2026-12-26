@@ -1,0 +1,298 @@
+openapi: 3.0.3
+
+info:
+  title: API de Tareas
+  version: 1.0.0
+  description: >-
+    API REST para gestionar tareas con Express 4 y MongoDB. Este fichero es la fuente
+    única de verdad del contrato HTTP; los tests comprueban que la API lo cumple.
+
+servers:
+  - url: http://127.0.0.1:3001
+    description: Desarrollo local
+
+tags:
+  - name: Health
+    description: Estado del servicio
+  - name: Tasks
+    description: Gestión de tareas
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Comprobar el estado de la API y de MongoDB
+      responses:
+        '200':
+          description: La API está en marcha y MongoDB responde al ping
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthOk'
+              example:
+                status: ok
+        '503':
+          description: MongoDB no responde
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthError'
+              example:
+                status: down
+                error: MongoDB no responde
+
+  /tasks:
+    get:
+      tags: [Tasks]
+      operationId: listTasks
+      summary: Listar tareas, de la más reciente a la más antigua
+      parameters:
+        - name: completed
+          in: query
+          required: false
+          description: Devuelve solo las tareas completadas (`true`) o pendientes (`false`)
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Lista de tareas; vacía si no hay ninguna
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+              example:
+                - _id: 665f1c2ab7e4d3a1f0c9b8e7
+                  title: Aprender Express
+                  description: ''
+                  completed: false
+                  createdAt: '2026-12-26T10:00:00.000Z'
+                  updatedAt: '2026-12-26T10:00:00.000Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Tasks]
+      operationId: createTask
+      summary: Crear una tarea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+            example:
+              title: Aprender Express
+      responses:
+        '201':
+          description: Tarea creada
+          headers:
+            Location:
+              description: Ruta de la tarea creada
+              schema:
+                type: string
+              example: /tasks/665f1c2ab7e4d3a1f0c9b8e7
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /tasks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Tasks]
+      operationId: getTask
+      summary: Obtener una tarea
+      responses:
+        '200':
+          description: Tarea encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [Tasks]
+      operationId: updateTask
+      summary: Actualizar uno o varios campos de una tarea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+            example:
+              completed: true
+      responses:
+        '200':
+          description: Tarea actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Tasks]
+      operationId: deleteTask
+      summary: Eliminar una tarea
+      responses:
+        '200':
+          description: Tarea eliminada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  parameters:
+    TaskId:
+      name: id
+      in: path
+      required: true
+      description: Identificador de la tarea (ObjectId)
+      schema:
+        type: string
+        pattern: '^[0-9a-fA-F]{24}$'
+      example: 665f1c2ab7e4d3a1f0c9b8e7
+
+  responses:
+    BadRequest:
+      description: Entrada no válida (id, filtro, campos o JSON mal formado)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: El campo "title" es obligatorio y debe ser un texto no vacío
+    NotFound:
+      description: La tarea no existe
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Tarea no encontrada
+    InternalError:
+      description: Error inesperado; el detalle solo queda en el log del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Error interno del servidor
+
+  schemas:
+    Task:
+      type: object
+      required: [_id, title, description, completed, createdAt, updatedAt]
+      properties:
+        _id:
+          type: string
+          pattern: '^[0-9a-f]{24}$'
+          example: 665f1c2ab7e4d3a1f0c9b8e7
+        title:
+          type: string
+          example: Aprender Express
+        description:
+          type: string
+          example: ''
+        completed:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-26T10:00:00.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-26T10:00:00.000Z'
+    TaskCreate:
+      type: object
+      description: Los campos no declarados aquí, como `_id` o `createdAt`, se ignoran.
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Se eliminan los espacios de los extremos; no puede quedar vacío
+        description:
+          type: string
+          default: ''
+        completed:
+          type: boolean
+          default: false
+    TaskUpdate:
+      type: object
+      description: >-
+        Hace falta al menos uno de estos campos. Los no declarados aquí, como `_id` y
+        `createdAt`, se ignoran: un cuerpo que solo contenga esos campos recibe un 400.
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Se eliminan los espacios de los extremos; no puede quedar vacío
+        description:
+          type: string
+        completed:
+          type: boolean
+    DeleteResponse:
+      type: object
+      required: [message, id]
+      properties:
+        message:
+          type: string
+          example: Tarea eliminada
+        id:
+          type: string
+          pattern: '^[0-9a-f]{24}$'
+          example: 665f1c2ab7e4d3a1f0c9b8e7
+    HealthOk:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    HealthError:
+      type: object
+      required: [status, error]
+      properties:
+        status:
+          type: string
+          enum: [down]
+        error:
+          type: string
+          example: MongoDB no responde
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: Tarea no encontrada
