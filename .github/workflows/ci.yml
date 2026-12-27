@@ -1,0 +1,35 @@
+# CI de la versión de portafolio (GitHub). La del curso es .gitlab-ci.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, OpenAPI y tests con cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # MongoDB temporal de scripts/ci-mongo.mjs (npm run test:ci), cacheado entre ejecuciones.
+      MONGOMS_VERSION: "8.2.6"
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb-binaries
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: .cache/mongodb-binaries
+          key: mongodb-${{ env.MONGOMS_VERSION }}-${{ runner.os }}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run openapi:validate
+      - run: npm run test:ci

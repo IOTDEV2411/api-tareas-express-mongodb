@@ -1,7 +1,11 @@
 # 🔧 API de Tareas — Express + MongoDB
 
-[![pipeline](https://gitlab.codecrypto.academy/simeonvega24/1.1.120-api-express-task/badges/main/pipeline.svg)](https://gitlab.codecrypto.academy/simeonvega24/1.1.120-api-express-task/-/pipelines)
-[![coverage](https://gitlab.codecrypto.academy/simeonvega24/1.1.120-api-express-task/badges/main/coverage.svg)](https://gitlab.codecrypto.academy/simeonvega24/1.1.120-api-express-task/-/pipelines)
+[![CI](https://github.com/IOTDEV2411/api-tareas-express-mongodb/actions/workflows/ci.yml/badge.svg)](https://github.com/IOTDEV2411/api-tareas-express-mongodb/actions/workflows/ci.yml)
+![cobertura](https://img.shields.io/badge/cobertura_de_l%C3%ADneas-80%25-brightgreen)
+
+> 🎓 Proyecto del máster **MISEIA** (CodeCrypto Academy). Este repositorio es la versión de
+> portafolio: el desarrollo y la evaluación se hicieron en el GitLab del curso, cuyo pipeline
+> ([`.gitlab-ci.yml`](.gitlab-ci.yml)) se conserva; aquí la CI corre en GitHub Actions.
 
 ## 🎯 Objetivo del proyecto
 
@@ -126,7 +130,7 @@ flowchart LR
 | Base de datos | MongoDB (driver nativo 6.x) |
 | Contrato y documentación | OpenAPI 3.0.3 + Swagger UI |
 | Tests | Jest 30 + Supertest |
-| Calidad | ESLint (JS y YAML), cobertura y GitLab CI |
+| Calidad | ESLint (JS y YAML), cobertura y GitHub Actions |
 
 ### Estructura de carpetas
 
@@ -170,7 +174,7 @@ npm run bench              # benchmark, unos 50 s
 node --input-type=module -e "import { MongoClient } from 'mongodb'; const c = new MongoClient('mongodb://127.0.0.1:27017'); console.log(await c.db('tasks_db').collection('tasks').find().toArray()); await c.close()"
 ```
 
-**CI:** en cada push, [`.gitlab-ci.yml`](.gitlab-ci.yml) ejecuta lint, validación de OpenAPI y tests con cobertura. El runner no tiene Docker, así que `npm run test:ci` arranca su propio MongoDB temporal.
+**CI:** en cada push o pull request a `main`, [GitHub Actions](.github/workflows/ci.yml) ejecuta lint, validación de OpenAPI y tests con cobertura. `npm run test:ci` arranca su propio MongoDB temporal, sin Docker. El pipeline original del curso, [`.gitlab-ci.yml`](.gitlab-ci.yml), hace las mismas comprobaciones.
 
 ## 🚢 Despliegue
 
@@ -193,19 +197,3 @@ No hay despliegue público. La API no tiene autenticación, así que por defecto
 5. **Tests contra MongoDB real**, sin mocks: más fieles, pero necesitan una base en marcha.
 
 El uso de IA (prompts, cambios sobre el borrador, errores detectados y verificación) está en [docs/uso-de-ia.md](docs/uso-de-ia.md).
-
-<!-- BEGIN cc:que-se-valora -->
-¡Hola! Soy tu tutor y estoy aquí para ayudarte a entender qué es lo que buscamos cuando corregimos tu proyecto "Api Express Task". Es importante que sepas en qué nos fijamos para que puedas enfocar tus esfuerzos.
-
-## 📋 Qué se valora
-
-Cuando revisamos tu proyecto, **lo que más pesa** es que tu API funcione tal y como se pide en el enunciado, es decir, que cumpla con todas las funcionalidades requeridas.
-
-También le damos un **peso importante** a la calidad de tu código y a cómo has estructurado tu proyecto, buscando que sea limpio, legible y bien organizado.
-
-El vídeo demo tiene un **peso importante** porque nos permite ver tu API en acción y cómo interactúas con ella, demostrando que realmente funciona.
-
-Finalmente, aunque con un **peso menor**, valoramos la documentación que incluyas y las decisiones que hayas tomado, explicando por qué hiciste las cosas de cierta manera.
-
-Recuerda que el detalle del enunciado es lo que manda para saber qué tienes que hacer, y la evaluación no penaliza por cosas que el enunciado no te haya pedido.
-<!-- END cc:que-se-valora -->
